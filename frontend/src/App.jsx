@@ -3,6 +3,8 @@ import {
   getIncidentAnalytics,
   getAllIncidents,
   createIncident,
+  getIncidentById,
+  updateIncident,
 } from "./services/incidentService";
 import {
   Activity,
@@ -33,6 +35,8 @@ function App() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
+  const [selectedIncident, setSelectedIncident] = useState(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
 
   useEffect(() => {
     getIncidentAnalytics()
@@ -88,6 +92,45 @@ function App() {
       );
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleViewIncident = async (id) => {
+    setDetailsLoading(true);
+    setSelectedIncident(null);
+
+    try {
+      const incident = await getIncidentById(id);
+      setSelectedIncident(incident);
+    } catch (err) {
+      console.error("Failed to fetch incident details:", err);
+      setFormError("Unable to load incident details.");
+    } finally {
+      setDetailsLoading(false);
+    }
+  };
+
+  const handleStatusUpdate = async (newStatus) => {
+    try {
+      const updatedIncident = {
+        ...selectedIncident,
+        status: newStatus,
+      };
+
+      await updateIncident(selectedIncident.id, updatedIncident);
+
+      const refreshedIncident = await getIncidentById(selectedIncident.id);
+      setSelectedIncident(refreshedIncident);
+
+      const [updatedIncidents, updatedAnalytics] = await Promise.all([
+        getAllIncidents(),
+        getIncidentAnalytics(),
+      ]);
+
+      setIncidents(updatedIncidents);
+      setAnalytics(updatedAnalytics);
+    } catch (err) {
+      console.error("Failed to update incident status:", err);
     }
   };
 
@@ -305,6 +348,52 @@ function App() {
           })}
         </section>
 
+        {detailsLoading && <p>Loading incident details...</p>}
+
+        {selectedIncident && (
+          <section className="panel incident-form-panel">
+            <div className="panel-header">
+              <div>
+                <h3>Incident Details — INC-{selectedIncident.id}</h3>
+                <p>{selectedIncident.title}</p>
+              </div>
+              <button
+                className="text-button"
+                onClick={() => setSelectedIncident(null)}
+              >
+                Close
+              </button>
+            </div>
+
+            <p>
+              <strong>Description:</strong> {selectedIncident.description}
+            </p>
+            <p>
+              <strong>Service:</strong> {selectedIncident.affectedService}
+            </p>
+            <p>
+              <strong>Severity:</strong> {selectedIncident.severity}
+            </p>
+            <div>
+              <strong>Status:</strong>
+              <select
+                value={selectedIncident.status}
+                onChange={(e) => handleStatusUpdate(e.target.value)}
+              >
+                <option value="OPEN">OPEN</option>
+                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                <option value="RESOLVED">RESOLVED</option>
+              </select>
+            </div>
+            <p>
+              <strong>Created:</strong>{" "}
+              {selectedIncident.createdAt
+                ? new Date(selectedIncident.createdAt).toLocaleString()
+                : "—"}
+            </p>
+          </section>
+        )}
+
         <section className="content-grid">
           <div className="panel incidents-panel">
             <div className="panel-header">
@@ -345,7 +434,12 @@ function App() {
                     incidents.map((incident) => (
                       <tr key={incident.id}>
                         <td>
-                          <strong>{incident.title}</strong>
+                          <strong
+                            onClick={() => handleViewIncident(incident.id)}
+                            style={{ cursor: "pointer", color: "#3978f6" }}
+                          >
+                            {incident.title}
+                          </strong>
                           <small>INC-{incident.id}</small>
                         </td>
                         <td>{incident.affectedService}</td>

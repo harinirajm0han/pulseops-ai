@@ -25,4 +25,14 @@ export const createIncident = async (incident) => {
   return response.data;
 };
 
+export const getIncidentById = async (id) => {
+  const response = await API.get(`/incidents/${id}`);
+  return response.data;
+};
+
+export const updateIncident = async (id, incidentData) => {
+  const response = await API.put(`/incidents/${id}`, incidentData);
+  return response.data;
+};
+
 export default API;
