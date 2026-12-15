@@ -23,6 +23,7 @@ function App() {
   const [error, setError] = useState("");
   const [incidents, setIncidents] = useState([]);
   const [incidentsLoading, setIncidentsLoading] = useState(true);
+  const [incidentsError, setIncidentsError] = useState("");
   const [showIncidentForm, setShowIncidentForm] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
@@ -48,6 +49,9 @@ function App() {
       .then((data) => setIncidents(data))
       .catch((err) => {
         console.error("Incidents API error:", err);
+        setIncidentsError(
+          "Unable to load incidents. Check the API connection and response format.",
+        );
       })
       .finally(() => setIncidentsLoading(false));
   }, []);
@@ -326,6 +330,10 @@ function App() {
                   {incidentsLoading ? (
                     <tr>
                       <td colSpan="5">Loading incidents...</td>
+                    </tr>
+                  ) : incidentsError ? (
+                    <tr>
+                      <td colSpan="5">{incidentsError}</td>
                     </tr>
                   ) : incidents.length === 0 ? (
                     <tr>
