@@ -1,12 +1,15 @@
 
 package com.pulseops.backend.service;
 
+import com.pulseops.backend.dto.IncidentAnalyticsResponse;
 import com.pulseops.backend.entity.Incident;
 import com.pulseops.backend.exception.IncidentNotFoundException;
 import com.pulseops.backend.repository.IncidentRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class IncidentService {
@@ -56,5 +59,34 @@ public class IncidentService {
     public void deleteIncident(Long id) {
         Incident incident = getIncidentById(id);
         incidentRepository.delete(incident);
+    }
+
+    // Generate incident analytics
+    public IncidentAnalyticsResponse getIncidentAnalytics() {
+        long totalIncidents = incidentRepository.count();
+        long openIncidents = incidentRepository.countByStatus("OPEN");
+        long resolvedIncidents = incidentRepository.countByStatus("RESOLVED");
+        long criticalIncidents = incidentRepository.countBySeverity("CRITICAL");
+        long highSeverityIncidents = incidentRepository.countBySeverity("HIGH");
+
+        Map<String, Long> incidentsBySeverity = new LinkedHashMap<>();
+        for (Object[] result : incidentRepository.countIncidentsBySeverity()) {
+            incidentsBySeverity.put((String) result[0], (Long) result[1]);
+        }
+
+        Map<String, Long> incidentsByStatus = new LinkedHashMap<>();
+        for (Object[] result : incidentRepository.countIncidentsByStatus()) {
+            incidentsByStatus.put((String) result[0], (Long) result[1]);
+        }
+
+        return new IncidentAnalyticsResponse(
+                totalIncidents,
+                openIncidents,
+                resolvedIncidents,
+                criticalIncidents,
+                highSeverityIncidents,
+                incidentsBySeverity,
+                incidentsByStatus
+        );
     }
 }

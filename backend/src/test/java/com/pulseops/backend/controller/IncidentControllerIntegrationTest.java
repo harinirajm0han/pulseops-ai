@@ -146,4 +146,38 @@ class IncidentControllerIntegrationTest {
                 .andExpect(jsonPath("$.error").value("Validation Failed"))
                 .andExpect(jsonPath("$.details.title").value("Title is required"));
     }
+
+    // 7. Retrieve incident analytics
+    @Test
+    void shouldReturnIncidentAnalytics() throws Exception {
+        Incident criticalIncident = new Incident();
+        criticalIncident.setTitle("Payment outage");
+        criticalIncident.setDescription("Payment service unavailable");
+        criticalIncident.setSeverity("CRITICAL");
+        criticalIncident.setAffectedService("Payment Service");
+        criticalIncident.setStatus("OPEN");
+
+        incidentRepository.save(criticalIncident);
+
+        Incident highIncident = new Incident();
+        highIncident.setTitle("Database latency");
+        highIncident.setDescription("Database response time increased");
+        highIncident.setSeverity("HIGH");
+        highIncident.setAffectedService("Database Service");
+        highIncident.setStatus("RESOLVED");
+
+        incidentRepository.save(highIncident);
+
+        mockMvc.perform(get("/api/incidents/analytics"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalIncidents").value(2))
+                .andExpect(jsonPath("$.openIncidents").value(1))
+                .andExpect(jsonPath("$.resolvedIncidents").value(1))
+                .andExpect(jsonPath("$.criticalIncidents").value(1))
+                .andExpect(jsonPath("$.highSeverityIncidents").value(1))
+                .andExpect(jsonPath("$.incidentsBySeverity.CRITICAL").value(1))
+                .andExpect(jsonPath("$.incidentsBySeverity.HIGH").value(1))
+                .andExpect(jsonPath("$.incidentsByStatus.OPEN").value(1))
+                .andExpect(jsonPath("$.incidentsByStatus.RESOLVED").value(1));
+    }
 }

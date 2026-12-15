@@ -1,6 +1,7 @@
 
 package com.pulseops.backend.controller;
 
+import com.pulseops.backend.dto.IncidentAnalyticsResponse;
 import com.pulseops.backend.entity.Incident;
 import com.pulseops.backend.service.IncidentService;
 
@@ -33,6 +34,12 @@ public class IncidentController {
     @GetMapping
     public List<Incident> getAllIncidents() {
         return incidentService.getAllIncidents();
+    }
+
+    // Get incident analytics
+    @GetMapping("/analytics")
+    public IncidentAnalyticsResponse getIncidentAnalytics() {
+        return incidentService.getIncidentAnalytics();
     }
 
     // Get incident by ID
