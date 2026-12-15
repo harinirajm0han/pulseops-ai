@@ -35,4 +35,8 @@ export const updateIncident = async (id, incidentData) => {
   return response.data;
 };
 
+export const deleteIncident = async (id) => {
+  await API.delete(`/incidents/${id}`);
+};
+
 export default API;

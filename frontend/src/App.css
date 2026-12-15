@@ -604,3 +604,262 @@ footer {
     max-width: none;
   }
 }
+
+/* Separate page layouts and incident management */
+
+.incident-link {
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font-weight: 700;
+  font-size: 12px;
+  text-align: left;
+}
+
+.incident-link:hover {
+  text-decoration: underline;
+}
+
+.incident-link:focus-visible,
+.table-actions button:focus-visible,
+.text-button:focus-visible,
+.primary-button:focus-visible,
+.secondary-button:focus-visible,
+.danger-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.badge.low {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+.table-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.table-actions button {
+  border: 1px solid #e5eaf1;
+  background: white;
+  color: #475569;
+  border-radius: 6px;
+  padding: 7px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.table-actions button:hover {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.table-actions .delete-action:hover {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.filter-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 11px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+}
+
+.filter-toolbar select,
+.details-grid select {
+  padding: 11px 12px;
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+  background: white;
+  color: #334155;
+  font: inherit;
+  font-size: 12px;
+}
+
+.secondary-button,
+.danger-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  padding: 11px 15px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.secondary-button {
+  background: white;
+  border: 1px solid #dbe2ea;
+  color: #334155;
+}
+
+.secondary-button:hover {
+  background: #f8fafc;
+}
+
+.secondary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.danger-button {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+}
+
+.danger-button:hover {
+  background: #fee2e2;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.details-grid small,
+.service-metrics small {
+  display: block;
+  color: #8993a5;
+  font-size: 11px;
+  margin-bottom: 7px;
+}
+
+.details-grid p {
+  color: #263449;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.details-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.details-actions .primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.service-inventory {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.service-card {
+  border: 1px solid #e9edf3;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.service-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.service-card-heading .stat-icon {
+  margin-bottom: 0;
+}
+
+.service-card-heading > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.service-card-heading .status-dot {
+  width: 7px;
+  height: 7px;
+}
+
+.service-card h3 {
+  font-size: 15px;
+  margin-bottom: 20px;
+}
+
+.service-metrics {
+  display: flex;
+  gap: 35px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.service-metrics strong {
+  font-size: 20px;
+}
+
+.service-card > .text-button {
+  margin-top: 16px;
+}
+
+.service-row > div > strong {
+  display: block;
+  font-size: 12px;
+  color: #263449;
+}
+
+.service-row > div > small {
+  display: block;
+  margin-top: 5px;
+  color: #8993a5;
+  font-size: 10px;
+}
+
+@media (max-width: 800px) {
+  .service-inventory {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-toolbar {
+    align-items: stretch;
+  }
+
+  .search-box {
+    flex-basis: 100%;
+  }
+
+  .filter-toolbar select,
+  .filter-toolbar button {
+    flex: 1;
+  }
+}
