@@ -6,6 +6,10 @@ import {
   getIncidentById,
   updateIncident,
   deleteIncident,
+  getAllServices,
+  createMonitoredService,
+  triggerHealthCheck,
+  getServiceHistory,
 } from "./services/incidentService";
 import {
   Activity,
@@ -59,6 +63,38 @@ function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [severityFilter, setSeverityFilter] = useState("ALL");
 
+  const [services, setServices] = useState([]);
+  const [serviceLoading, setServiceLoading] = useState(false);
+  const [serviceError, setServiceError] = useState("");
+  const [newService, setNewService] = useState({
+    name: "",
+    url: "",
+    thresholdMs: 1000,
+  });
+  const [serviceSubmitting, setServiceSubmitting] = useState(false);
+  const [checkingServiceId, setCheckingServiceId] = useState(null);
+  const [serviceHistory, setServiceHistory] = useState({});
+  const [historyLoadingId, setHistoryLoadingId] = useState(null);
+  const [expandedHistoryId, setExpandedHistoryId] = useState(null);
+
+  const refreshServices = useCallback(async () => {
+    setServiceLoading(true);
+    setServiceError("");
+
+    try {
+      const data = await getAllServices();
+      setServices(data);
+    } catch (err) {
+      console.error("Service list loading failed:", err);
+      setServiceError(
+        err.response?.data?.message ||
+          "Unable to load monitored services.",
+      );
+    } finally {
+      setServiceLoading(false);
+    }
+  }, []);
+
   const refreshData = useCallback(async () => {
     const [incidentData, analyticsData] = await Promise.all([
       getAllIncidents(),
@@ -68,7 +104,8 @@ function App() {
     setIncidents(incidentData);
     setAnalytics(analyticsData);
     setPageError("");
-  }, []);
+    await refreshServices();
+  }, [refreshServices]);
 
   useEffect(() => {
     const loadDashboard = async () => {
@@ -94,6 +131,72 @@ function App() {
       console.error("Dashboard refresh failed:", err);
       setPageError("Unable to refresh dashboard data.");
     }
+  };
+
+  const handleAddService = async (event) => {
+    event.preventDefault();
+    setServiceSubmitting(true);
+    setServiceError("");
+
+    try {
+      await createMonitoredService({
+        ...newService,
+        thresholdMs: Number(newService.thresholdMs),
+      });
+
+      setNewService({ name: "", url: "", thresholdMs: 1000 });
+      await refreshServices();
+    } catch (err) {
+      console.error("Service registration failed:", err);
+      setServiceError(
+        err.response?.data?.message || "Unable to register service.",
+      );
+    } finally {
+      setServiceSubmitting(false);
+    }
+  };
+
+  const loadServiceHistory = async (id) => {
+    setHistoryLoadingId(id);
+    setServiceError("");
+
+    try {
+      const history = await getServiceHistory(id);
+      setServiceHistory((current) => ({ ...current, [id]: history }));
+    } catch (err) {
+      console.error("Service health history loading failed:", err);
+      setServiceError("Unable to load service health history.");
+    } finally {
+      setHistoryLoadingId(null);
+    }
+  };
+
+  const handleManualHealthCheck = async (id) => {
+    setCheckingServiceId(id);
+    setServiceError("");
+
+    try {
+      await triggerHealthCheck(id);
+      await refreshServices();
+      if (expandedHistoryId === id) {
+        await loadServiceHistory(id);
+      }
+    } catch (err) {
+      console.error("Manual service health check failed:", err);
+      setServiceError("Health check failed.");
+    } finally {
+      setCheckingServiceId(null);
+    }
+  };
+
+  const toggleServiceHistory = async (id) => {
+    if (expandedHistoryId === id) {
+      setExpandedHistoryId(null);
+      return;
+    }
+
+    setExpandedHistoryId(id);
+    await loadServiceHistory(id);
   };
 
   const openCreateForm = () => {
@@ -699,14 +802,14 @@ function App() {
     <>
       <section className="welcome-section">
         <div>
-          <h2>Service Inventory</h2>
-          <p>Service status inferred from recorded incidents.</p>
+          <h2>Service Monitoring</h2>
+          <p>Live health checks and service availability.</p>
         </div>
 
         <button
           className="secondary-button"
-          onClick={handleRefresh}
-          disabled={incidentsLoading}
+          onClick={refreshServices}
+          disabled={serviceLoading}
         >
           <RefreshCw size={15} /> Refresh
         </button>
@@ -718,20 +821,20 @@ function App() {
             <Server size={21} />
           </div>
           <p>Monitored Services</p>
-          <h2>{serviceInventory.length}</h2>
-          <small>Configured service inventory</small>
+          <h2>{services.length}</h2>
+          <small>Registered health-check targets</small>
         </div>
 
         <div className="stat-card">
           <div className="stat-icon green">
             <CheckCircle2 size={21} />
           </div>
-          <p>Operational</p>
+          <p>Healthy</p>
           <h2>
-            {serviceInventory.filter((service) => service.status === "Operational")
+            {services.filter((service) => service.status === "HEALTHY")
               .length}
           </h2>
-          <small>No active high/critical incidents</small>
+          <small>Within configured response threshold</small>
         </div>
 
         <div className="stat-card">
@@ -740,77 +843,215 @@ function App() {
           </div>
           <p>Degraded</p>
           <h2>
-            {serviceInventory.filter((service) => service.status === "Degraded")
+            {services.filter((service) => service.status === "DEGRADED")
               .length}
           </h2>
-          <small>Active high/critical incidents</small>
+          <small>Non-2xx response or slow response</small>
         </div>
 
         <div className="stat-card">
           <div className="stat-icon red">
             <AlertCircle size={21} />
           </div>
-          <p>Active Incidents</p>
+          <p>Down / Unknown</p>
           <h2>
-            {incidents.filter((incident) => incident.status !== "RESOLVED")
-              .length}
+            {
+              services.filter(
+                (service) =>
+                  service.status === "DOWN" || service.status === "UNKNOWN",
+              ).length
+            }
           </h2>
-          <small>Across all recorded services</small>
+          <small>Unreachable or not yet checked</small>
         </div>
       </section>
 
-      <section className="panel">
+      <section className="panel service-monitoring-panel">
         <div className="panel-header">
           <div>
-            <h3>Services</h3>
-            <p>Incident-based operational overview.</p>
+            <h3>Register a Service</h3>
+            <p>
+              Only destinations on the backend administrator&apos;s approved
+              hostname allowlist can be monitored.
+            </p>
           </div>
         </div>
 
-        <div className="service-inventory">
-          {serviceInventory.map((service) => (
-            <div className="service-card" key={service.name}>
-              <div className="service-card-heading">
-                <div className="stat-icon blue">
-                  <Server size={20} />
-                </div>
+        <form className="service-registration-form" onSubmit={handleAddService}>
+          <label htmlFor="monitored-service-name">Service name</label>
+          <input
+            id="monitored-service-name"
+            value={newService.name}
+            onChange={(e) =>
+              setNewService({ ...newService, name: e.target.value })
+            }
+            maxLength={100}
+            required
+          />
 
-                <span
-                  className={
-                    service.status === "Operational" ? "operational" : "degraded"
-                  }
-                >
-                  <span className="status-dot" />
-                  {service.status}
-                </span>
-              </div>
+          <label htmlFor="monitored-service-url">Health check URL</label>
+          <input
+            id="monitored-service-url"
+            type="url"
+            value={newService.url}
+            onChange={(e) =>
+              setNewService({ ...newService, url: e.target.value })
+            }
+            maxLength={2048}
+            placeholder="https://approved-host.example/health"
+            required
+          />
 
-              <h3>{service.name}</h3>
+          <label htmlFor="monitored-service-threshold">
+            Response threshold (ms)
+          </label>
+          <input
+            id="monitored-service-threshold"
+            type="number"
+            min="1"
+            max="60000"
+            value={newService.thresholdMs}
+            onChange={(e) =>
+              setNewService({
+                ...newService,
+                thresholdMs: e.target.value,
+              })
+            }
+            required
+          />
 
-              <div className="service-metrics">
-                <div>
-                  <small>Total incidents</small>
-                  <strong>{service.totalIncidents}</strong>
-                </div>
-                <div>
-                  <small>Active incidents</small>
-                  <strong>{service.activeIncidents}</strong>
-                </div>
-              </div>
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={serviceSubmitting}
+          >
+            {serviceSubmitting ? "Registering..." : "Add Service"}
+          </button>
+        </form>
 
-              <button
-                className="text-button"
-                onClick={() => {
-                  setActivePage("Incidents");
-                  setSearchTerm(service.name);
-                  setSeverityFilter("ALL");
-                }}
-              >
-                View related incidents →
-              </button>
-            </div>
-          ))}
+        {serviceError && (
+          <p className="error-message" role="alert">
+            {serviceError}
+          </p>
+        )}
+
+        <div className="panel-header service-list-heading">
+          <div>
+            <h3>Monitored Services</h3>
+            <p>Health checks run on the configured schedule.</p>
+          </div>
         </div>
+
+        {serviceLoading ? (
+          <p>Loading monitored services...</p>
+        ) : services.length === 0 ? (
+          <p>No monitored services are registered.</p>
+        ) : (
+          <div className="service-grid">
+            {services.map((service) => {
+              const status = service.status || "UNKNOWN";
+              const history = serviceHistory[service.id] || [];
+
+              return (
+                <article className="service-card" key={service.id}>
+                  <div className="service-card-heading">
+                    <h3>{service.name}</h3>
+                    <span
+                      className={`status-badge ${status.toLowerCase()}`}
+                    >
+                      {status}
+                    </span>
+                  </div>
+
+                  <p className="service-url">{service.url}</p>
+                  <p>
+                    Response time: {service.responseTimeMs ?? "—"}
+                    {service.responseTimeMs != null ? " ms" : ""}
+                  </p>
+                  <p>HTTP status: {service.httpStatus ?? "—"}</p>
+                  <p>{service.message}</p>
+                  <p>
+                    Threshold: {service.thresholdMs ?? "—"}
+                    {service.thresholdMs != null ? " ms" : ""}
+                  </p>
+                  <p>
+                    Last checked:{" "}
+                    {service.lastCheckedAt
+                      ? new Date(service.lastCheckedAt).toLocaleString()
+                      : "Not checked yet"}
+                  </p>
+
+                  <div className="service-card-actions">
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => handleManualHealthCheck(service.id)}
+                      disabled={checkingServiceId === service.id}
+                    >
+                      <RefreshCw size={15} />
+                      {checkingServiceId === service.id
+                        ? "Checking..."
+                        : "Check Now"}
+                    </button>
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => toggleServiceHistory(service.id)}
+                    >
+                      {expandedHistoryId === service.id
+                        ? "Hide history"
+                        : "Check history"}
+                    </button>
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => {
+                        setActivePage("Incidents");
+                        setSearchTerm(service.name);
+                        setSeverityFilter("ALL");
+                      }}
+                    >
+                      Related incidents
+                    </button>
+                  </div>
+
+                  {expandedHistoryId === service.id && (
+                    <div className="service-history">
+                      <h4>Recent health checks</h4>
+                      {historyLoadingId === service.id ? (
+                        <p>Loading history...</p>
+                      ) : history.length === 0 ? (
+                        <p>No health checks recorded yet.</p>
+                      ) : (
+                        <ul>
+                          {history.map((check) => (
+                            <li key={check.id}>
+                              <span
+                                className={`status-badge ${(check.status || "UNKNOWN").toLowerCase()}`}
+                              >
+                                {check.status}
+                              </span>
+                              <span>
+                                {check.checkedAt
+                                  ? new Date(check.checkedAt).toLocaleString()
+                                  : "—"}
+                              </span>
+                              <span>
+                                HTTP {check.httpStatus ?? "—"} ·{" "}
+                                {check.responseTimeMs ?? "—"} ms
+                              </span>
+                              <small>{check.message}</small>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        )}
       </section>
     </>
   );

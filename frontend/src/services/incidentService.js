@@ -39,4 +39,37 @@ export const deleteIncident = async (id) => {
   await API.delete(`/incidents/${id}`);
 };
 
+export const getAllServices = async () => {
+  const response = await API.get("/services");
+  if (!Array.isArray(response.data)) {
+    throw new TypeError("Expected GET /api/services to return an array.");
+  }
+  return response.data;
+};
+
+export const createMonitoredService = async (serviceData) => {
+  const response = await API.post("/services", serviceData);
+  return response.data;
+};
+
+export const getServiceHealth = async (id) => {
+  const response = await API.get(`/services/${id}/health`);
+  return response.data;
+};
+
+export const triggerHealthCheck = async (id) => {
+  const response = await API.post(`/services/${id}/health-check`);
+  return response.data;
+};
+
+export const getServiceHistory = async (id) => {
+  const response = await API.get(`/services/${id}/history`);
+  if (!Array.isArray(response.data)) {
+    throw new TypeError(
+      "Expected GET /api/services/{id}/history to return an array.",
+    );
+  }
+  return response.data;
+};
+
 export default API;
