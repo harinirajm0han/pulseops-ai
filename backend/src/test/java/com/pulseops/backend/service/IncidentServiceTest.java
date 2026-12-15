@@ -1,6 +1,7 @@
 
 package com.pulseops.backend.service;
 
+import com.pulseops.backend.dto.IncidentAnalyticsResponse;
 import com.pulseops.backend.entity.Incident;
 import com.pulseops.backend.exception.IncidentNotFoundException;
 import com.pulseops.backend.repository.IncidentRepository;
@@ -136,6 +137,41 @@ class IncidentServiceTest {
 
         verify(incidentRepository, times(1)).findById(1L);
         verify(incidentRepository, times(1)).delete(incident);
+    }
+
+    @Test
+    void shouldReturnIncidentAnalytics() {
+        when(incidentRepository.count()).thenReturn(3L);
+        when(incidentRepository.countByStatus("OPEN")).thenReturn(1L);
+        when(incidentRepository.countByStatus("RESOLVED")).thenReturn(2L);
+        when(incidentRepository.countBySeverity("CRITICAL")).thenReturn(1L);
+        when(incidentRepository.countBySeverity("HIGH")).thenReturn(2L);
+        when(incidentRepository.countIncidentsBySeverity())
+                .thenReturn(List.<Object[]>of(
+                        new Object[]{"CRITICAL", 1L},
+                        new Object[]{"HIGH", 2L}
+                ));
+        when(incidentRepository.countIncidentsByStatus())
+                .thenReturn(List.<Object[]>of(
+                        new Object[]{"OPEN", 1L},
+                        new Object[]{"RESOLVED", 2L}
+                ));
+
+        IncidentAnalyticsResponse result = incidentService.getIncidentAnalytics();
+
+        assertEquals(3L, result.getTotalIncidents());
+        assertEquals(1L, result.getOpenIncidents());
+        assertEquals(2L, result.getResolvedIncidents());
+        assertEquals(1L, result.getCriticalIncidents());
+        assertEquals(2L, result.getHighSeverityIncidents());
+        assertEquals(
+                java.util.Map.of("CRITICAL", 1L, "HIGH", 2L),
+                result.getIncidentsBySeverity()
+        );
+        assertEquals(
+                java.util.Map.of("OPEN", 1L, "RESOLVED", 2L),
+                result.getIncidentsByStatus()
+        );
     }
 }
 
