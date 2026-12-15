@@ -14,6 +14,9 @@ export const getIncidentAnalytics = async () => {
 
 export const getAllIncidents = async () => {
   const response = await API.get("/incidents");
+  if (!Array.isArray(response.data)) {
+    throw new TypeError("Expected GET /api/incidents to return an array.");
+  }
   return response.data;
 };
 
