@@ -184,6 +184,10 @@ button {
   background: #16a36a;
 }
 
+.status-dot.offline {
+  background: #ef4444;
+}
+
 .warning-dot {
   background: #f59e0b;
 }

@@ -66,6 +66,7 @@ function App() {
   const [services, setServices] = useState([]);
   const [serviceLoading, setServiceLoading] = useState(false);
   const [serviceError, setServiceError] = useState("");
+  const [apiConnected, setApiConnected] = useState(null);
   const [newService, setNewService] = useState({
     name: "",
     url: "",
@@ -96,14 +97,21 @@ function App() {
   }, []);
 
   const refreshData = useCallback(async () => {
-    const [incidentData, analyticsData] = await Promise.all([
-      getAllIncidents(),
-      getIncidentAnalytics(),
-    ]);
+    try {
+      const [incidentData, analyticsData] = await Promise.all([
+        getAllIncidents(),
+        getIncidentAnalytics(),
+      ]);
 
-    setIncidents(incidentData);
-    setAnalytics(analyticsData);
-    setPageError("");
+      setIncidents(incidentData);
+      setAnalytics(analyticsData);
+      setPageError("");
+      setApiConnected(true);
+    } catch (err) {
+      setApiConnected(false);
+      throw err;
+    }
+
     await refreshServices();
   }, [refreshServices]);
 
@@ -708,8 +716,8 @@ function App() {
         <div className="panel">
           <div className="panel-header">
             <div>
-              <h3>Service Health</h3>
-              <p>Incident-derived service overview.</p>
+              <h3>Incident activity by service</h3>
+              <p>Incident-derived overview; live monitoring is on Services.</p>
             </div>
           </div>
 
@@ -1108,8 +1116,14 @@ function App() {
 
           <div className="topbar-right">
             <span className="system-status">
-              <span className="status-dot" />
-              API Connected
+              <span
+                className={`status-dot ${apiConnected === false ? "offline" : ""}`}
+              />
+              {apiConnected === null
+                ? "Connecting..."
+                : apiConnected
+                  ? "API Connected"
+                  : "API Disconnected"}
             </span>
           </div>
         </header>
