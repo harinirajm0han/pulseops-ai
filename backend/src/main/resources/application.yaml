@@ -12,3 +12,31 @@ pulseops:
     max-services: ${PULSEOPS_MONITORING_MAX_SERVICES:20}
     history-retention-days: ${PULSEOPS_MONITORING_HISTORY_RETENTION_DAYS:30}
     history-cleanup-cron: ${PULSEOPS_MONITORING_HISTORY_CLEANUP_CRON:0 0 3 * * *}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: never
+  info:
+    env:
+      enabled: true
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+info:
+  app:
+    name: PulseOps AI
+    description: AI-powered incident management and service monitoring platform
+    version: 1.0.0
