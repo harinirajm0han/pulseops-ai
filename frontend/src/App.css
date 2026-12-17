@@ -776,6 +776,162 @@ footer {
   gap: 8px;
 }
 
+/* AI Root Cause Analysis */
+
+.rca-panel {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid #dbe4f0;
+  border-radius: 10px;
+  background: #f8faff;
+}
+
+.rca-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.rca-header h3 {
+  margin: 0 0 6px;
+  color: #172033;
+  font-size: 16px;
+}
+
+.rca-header h3 span {
+  color: #3978f6;
+  margin-right: 6px;
+}
+
+.rca-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.rca-loading {
+  margin-top: 18px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.rca-results {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.rca-result-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.rca-result-heading small {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.rca-result-heading h4 {
+  margin: 7px 0;
+  color: #172033;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.rca-confidence {
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.rca-confidence.high {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.rca-confidence.medium {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.rca-confidence.low {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.rca-summary {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.rca-summary p {
+  margin: 0 0 10px;
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.rca-summary small {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.rca-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.rca-columns h4 {
+  margin: 0 0 12px;
+  color: #334155;
+  font-size: 13px;
+}
+
+.rca-columns ul {
+  padding-left: 18px;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.rca-columns li {
+  margin-bottom: 8px;
+}
+
+.rca-disclaimer,
+.rca-timestamp {
+  display: block;
+  margin-top: 16px;
+  color: #64748b;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.rca-timestamp {
+  margin-top: 6px;
+}
+
+@media (max-width: 650px) {
+  .rca-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .rca-header {
+    align-items: flex-start;
+  }
+}
+
 .service-inventory {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

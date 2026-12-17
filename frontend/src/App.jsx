@@ -4,6 +4,7 @@ import {
   getAllIncidents,
   createIncident,
   getIncidentById,
+  getIncidentAnalysis,
   updateIncident,
   deleteIncident,
   getAllServices,
@@ -59,6 +60,9 @@ function App() {
   const [selectedIncident, setSelectedIncident] = useState(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [incidentAnalysis, setIncidentAnalysis] = useState(null);
+  const [analysisLoading, setAnalysisLoading] = useState(false);
+  const [analysisError, setAnalysisError] = useState("");
 
   const [searchTerm, setSearchTerm] = useState("");
   const [severityFilter, setSeverityFilter] = useState("ALL");
@@ -266,6 +270,8 @@ function App() {
   const handleViewIncident = async (id) => {
     setDetailsLoading(true);
     setSelectedIncident(null);
+    setIncidentAnalysis(null);
+    setAnalysisError("");
     setActionError("");
 
     try {
@@ -310,6 +316,8 @@ function App() {
 
       if (selectedIncident?.id === incident.id) {
         setSelectedIncident(null);
+        setIncidentAnalysis(null);
+        setAnalysisError("");
       }
 
       await refreshData();
@@ -585,6 +593,27 @@ function App() {
 
     if (!selectedIncident) return null;
 
+    const handleAnalyzeIncident = async () => {
+      if (!selectedIncident) return;
+
+      setAnalysisLoading(true);
+      setAnalysisError("");
+      setIncidentAnalysis(null);
+
+      try {
+        const result = await getIncidentAnalysis(selectedIncident.id);
+        setIncidentAnalysis(result);
+      } catch (err) {
+        console.error("Incident analysis failed:", err);
+        setAnalysisError(
+          err.response?.data?.message ||
+            "Unable to analyse this incident. Please try again.",
+        );
+      } finally {
+        setAnalysisLoading(false);
+      }
+    };
+
     return (
       <section className="panel incident-form-panel">
         <div className="panel-header">
@@ -597,7 +626,11 @@ function App() {
             type="button"
             className="text-button"
             aria-label="Close incident details"
-            onClick={() => setSelectedIncident(null)}
+            onClick={() => {
+              setSelectedIncident(null);
+              setIncidentAnalysis(null);
+              setAnalysisError("");
+            }}
           >
             <X size={17} />
           </button>
@@ -643,6 +676,91 @@ function App() {
             </p>
           </div>
         </div>
+
+        <section className="rca-panel" aria-labelledby="rca-heading">
+          <div className="rca-header">
+            <div>
+              <h3 id="rca-heading">
+                <span aria-hidden="true">✦</span> AI Root Cause Analysis
+              </h3>
+              <p>Analyse monitoring signals and identify probable causes.</p>
+            </div>
+
+            <button
+              type="button"
+              className="primary-button"
+              onClick={handleAnalyzeIncident}
+              disabled={analysisLoading}
+            >
+              {analysisLoading ? "Analysing..." : "Analyse Incident"}
+            </button>
+          </div>
+
+          {analysisError && <p className="form-error">{analysisError}</p>}
+
+          {analysisLoading && (
+            <p className="rca-loading" role="status">
+              Reviewing incident details and recent service health checks...
+            </p>
+          )}
+
+          {incidentAnalysis && (
+            <div className="rca-results">
+              <div className="rca-result-heading">
+                <div>
+                  <small>PROBABLE ROOT CAUSE</small>
+                  <h4>{incidentAnalysis.probableCause}</h4>
+                </div>
+
+                <span
+                  className={`rca-confidence ${incidentAnalysis.confidence?.toLowerCase()}`}
+                >
+                  {incidentAnalysis.confidence} CONFIDENCE
+                </span>
+              </div>
+
+              <div className="rca-summary">
+                <p>{incidentAnalysis.summary}</p>
+                <small>
+                  Current monitored status:{" "}
+                  <strong>{incidentAnalysis.serviceStatus}</strong>
+                </small>
+              </div>
+
+              <div className="rca-columns">
+                <div>
+                  <h4>Evidence</h4>
+                  <ul>
+                    {incidentAnalysis.evidence?.map((item, index) => (
+                      <li key={index}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <h4>Recommended Actions</h4>
+                  <ul>
+                    {incidentAnalysis.recommendations?.map((item, index) => (
+                      <li key={index}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <small className="rca-disclaimer">
+                This is an evidence-based probable-cause assessment, not a confirmed
+                diagnosis. Correlation does not establish causation.
+              </small>
+
+              <small className="rca-timestamp">
+                Analysed:{" "}
+                {incidentAnalysis.analyzedAt
+                  ? new Date(incidentAnalysis.analyzedAt).toLocaleString()
+                  : "—"}
+              </small>
+            </div>
+          )}
+        </section>
 
         <div className="details-actions">
           <button
