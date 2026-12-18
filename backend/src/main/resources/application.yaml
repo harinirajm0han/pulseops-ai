@@ -1,6 +1,18 @@
 spring:
   application:
     name: pulseops-backend
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:pulseops}
+    username: ${DB_USERNAME:pulseops}
+    password: ${DB_PASSWORD:pulseops_dev_password}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
 
 pulseops:
   monitoring:
