@@ -13,8 +13,83 @@ capped, and health-check history is retained for 30 days by default.
 
 The service-management API does not provide authentication. Restrict backend
 access to trusted operators and apply network egress controls before configuring
-the allowlist. The default H2 database is in-memory, so registered services and
-health history are lost when the backend restarts.
+the allowlist.
+
+## PostgreSQL Persistence
+
+PulseOps AI uses PostgreSQL for persistent storage of incidents, monitored
+services and service health-check history.
+
+### Prerequisites
+
+- Docker
+- Docker Compose
+- Java and Maven
+
+### Start PostgreSQL
+
+From the project root:
+
+```sh
+docker compose up -d postgres
+```
+
+Check container health:
+
+```sh
+docker compose ps
+```
+
+View database logs:
+
+```sh
+docker compose logs -f postgres
+```
+
+### Start the Spring Boot backend
+
+```sh
+cd backend
+./mvnw spring-boot:run
+```
+
+The backend connects to PostgreSQL using environment variables.
+
+### Database configuration
+
+| Variable    | Default               |
+| ----------- | --------------------- |
+| DB_HOST     | localhost             |
+| DB_PORT     | 5432                  |
+| DB_NAME     | pulseops              |
+| DB_USERNAME | pulseops              |
+| DB_PASSWORD | pulseops_dev_password |
+
+Use secure credentials outside local development.
+
+### Persistence
+
+PostgreSQL data is stored in the Docker volume `pulseops-postgres-data`.
+Restarting the PostgreSQL container does not remove the stored database.
+
+To stop the database:
+
+```sh
+docker compose down
+```
+
+To permanently remove the local database and its stored data:
+
+```sh
+docker compose down -v
+```
+
+**Warning:** The second command deletes the PostgreSQL data volume.
+
+### Automated testing
+
+Backend tests use an isolated in-memory H2 database and do not require a
+running PostgreSQL container.
 
 ## Observability
 
