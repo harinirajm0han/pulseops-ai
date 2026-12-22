@@ -11,6 +11,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -27,6 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser(roles = "ENGINEER")
 @Transactional
 class ServiceMonitoringControllerIntegrationTest {
 
@@ -60,26 +63,31 @@ class ServiceMonitoringControllerIntegrationTest {
             throws Exception {
         long id = createService("Test Service", "/healthy", 3000L);
 
-        mockMvc.perform(get("/api/services/" + id))
+        mockMvc.perform(get("/api/services/" + id)
+                .with(user("engineer").roles("ENGINEER")))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("UNKNOWN"))
             .andExpect(jsonPath("$.message").value(
                 "Awaiting first health check"
             ));
 
-        mockMvc.perform(post("/api/services/" + id + "/health-check"))
+        mockMvc.perform(post("/api/services/" + id + "/health-check")
+                .with(user("engineer").roles("ENGINEER")))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("HEALTHY"))
             .andExpect(jsonPath("$.httpStatus").value(200));
 
-        mockMvc.perform(post("/api/services/" + id + "/health-check"))
+        mockMvc.perform(post("/api/services/" + id + "/health-check")
+                .with(user("engineer").roles("ENGINEER")))
             .andExpect(status().isTooManyRequests());
 
-        mockMvc.perform(get("/api/services"))
+        mockMvc.perform(get("/api/services")
+                .with(user("engineer").roles("ENGINEER")))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].status").value("HEALTHY"));
 
-        mockMvc.perform(get("/api/services/" + id + "/history"))
+        mockMvc.perform(get("/api/services/" + id + "/history")
+                .with(user("engineer").roles("ENGINEER")))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].status").value("HEALTHY"))
             .andExpect(jsonPath("$[0].serviceId").value(id));
@@ -89,7 +97,8 @@ class ServiceMonitoringControllerIntegrationTest {
     void classifiesNonSuccessHttpResponsesAsDegraded() throws Exception {
         long id = createService("Degraded Service", "/unavailable", 3000L);
 
-        mockMvc.perform(post("/api/services/" + id + "/health-check"))
+        mockMvc.perform(post("/api/services/" + id + "/health-check")
+                .with(user("engineer").roles("ENGINEER")))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("DEGRADED"))
             .andExpect(jsonPath("$.httpStatus").value(503));
@@ -99,7 +108,8 @@ class ServiceMonitoringControllerIntegrationTest {
     void classifiesUnreachableServiceAsDown() throws Exception {
         long id = createService("Unreachable Service", "/unreachable", 3000L);
 
-        mockMvc.perform(post("/api/services/" + id + "/health-check"))
+        mockMvc.perform(post("/api/services/" + id + "/health-check")
+                .with(user("engineer").roles("ENGINEER")))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.status").value("DOWN"));
     }
@@ -115,6 +125,7 @@ class ServiceMonitoringControllerIntegrationTest {
         );
 
         mockMvc.perform(post("/api/services")
+                .with(user("engineer").roles("ENGINEER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(request))
             .andExpect(status().isForbidden())
@@ -134,6 +145,7 @@ class ServiceMonitoringControllerIntegrationTest {
         );
 
         mockMvc.perform(post("/api/services")
+                .with(user("engineer").roles("ENGINEER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(request))
             .andExpect(status().isBadRequest())
@@ -153,6 +165,7 @@ class ServiceMonitoringControllerIntegrationTest {
         );
 
         MvcResult result = mockMvc.perform(post("/api/services")
+                .with(user("engineer").roles("ENGINEER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(request))
             .andExpect(status().isCreated())

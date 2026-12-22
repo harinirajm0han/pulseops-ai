@@ -11,14 +11,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser(roles = "ENGINEER")
 @Transactional
 class IncidentControllerIntegrationTest {
 
@@ -41,6 +44,7 @@ class IncidentControllerIntegrationTest {
         incident.setAffectedService("Database Service");
 
         mockMvc.perform(post("/api/incidents")
+                        .with(user("engineer").roles("ENGINEER"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(incident)))
                 .andExpect(status().isCreated())
@@ -61,7 +65,8 @@ class IncidentControllerIntegrationTest {
 
         incidentRepository.save(incident);
 
-        mockMvc.perform(get("/api/incidents"))
+        mockMvc.perform(get("/api/incidents")
+                        .with(user("engineer").roles("ENGINEER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].title").value("Payment API failure"))
                 .andExpect(jsonPath("$[0].severity").value("CRITICAL"));
@@ -78,7 +83,8 @@ class IncidentControllerIntegrationTest {
 
         Incident savedIncident = incidentRepository.save(incident);
 
-        mockMvc.perform(get("/api/incidents/" + savedIncident.getId()))
+        mockMvc.perform(get("/api/incidents/" + savedIncident.getId())
+                        .with(user("engineer").roles("ENGINEER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(savedIncident.getId()))
                 .andExpect(jsonPath("$.title").value("Authentication failure"))
@@ -104,6 +110,7 @@ class IncidentControllerIntegrationTest {
         updatedIncident.setStatus("IN_PROGRESS");
 
         mockMvc.perform(put("/api/incidents/" + savedIncident.getId())
+                        .with(user("engineer").roles("ENGINEER"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updatedIncident)))
                 .andExpect(status().isOk())
@@ -114,6 +121,7 @@ class IncidentControllerIntegrationTest {
 
     // 5. Delete incident
     @Test
+    @WithMockUser(roles = "ADMIN")
     void shouldDeleteIncident() throws Exception {
         Incident incident = new Incident();
         incident.setTitle("Temporary service failure");
@@ -123,10 +131,12 @@ class IncidentControllerIntegrationTest {
 
         Incident savedIncident = incidentRepository.save(incident);
 
-        mockMvc.perform(delete("/api/incidents/" + savedIncident.getId()))
+        mockMvc.perform(delete("/api/incidents/" + savedIncident.getId())
+                        .with(user("admin").roles("ADMIN")))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/incidents/" + savedIncident.getId()))
+        mockMvc.perform(get("/api/incidents/" + savedIncident.getId())
+                        .with(user("engineer").roles("ENGINEER")))
                 .andExpect(status().isNotFound());
     }
 
@@ -140,6 +150,7 @@ class IncidentControllerIntegrationTest {
         incident.setAffectedService("Payment Service");
 
         mockMvc.perform(post("/api/incidents")
+                        .with(user("engineer").roles("ENGINEER"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(incident)))
                 .andExpect(status().isBadRequest())
@@ -168,7 +179,8 @@ class IncidentControllerIntegrationTest {
 
         incidentRepository.save(highIncident);
 
-        mockMvc.perform(get("/api/incidents/analytics"))
+        mockMvc.perform(get("/api/incidents/analytics")
+                        .with(user("engineer").roles("ENGINEER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalIncidents").value(2))
                 .andExpect(jsonPath("$.openIncidents").value(1))

@@ -1,11 +1,4 @@
-import axios from "axios";
-
-const API = axios.create({
-  baseURL: "/api",
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
+import API from "./api";
 
 export const getIncidentAnalytics = async () => {
   const response = await API.get("/incidents/analytics");

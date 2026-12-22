@@ -6,6 +6,7 @@ import com.pulseops.backend.entity.Incident;
 import com.pulseops.backend.service.IncidentService;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,7 +15,6 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/incidents")
-@CrossOrigin(origins = "*")
 public class IncidentController {
 
     private final IncidentService incidentService;
@@ -57,6 +57,7 @@ public class IncidentController {
     }
 
     // Delete incident
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteIncident(@PathVariable Long id) {
