@@ -28,6 +28,8 @@ import {
   RefreshCw,
 } from "lucide-react";
 import "./App.css";
+import { useAuth } from "./auth/AuthContext";
+import AuthScreen from "./components/AuthScreen";
 
 const SERVICE_NAMES = [
   "Payment Service",
@@ -44,6 +46,7 @@ const EMPTY_FORM = {
 };
 
 function App() {
+  const { user, logout, loading: authLoading, isAdmin } = useAuth();
   const [activePage, setActivePage] = useState("Overview");
   const [analytics, setAnalytics] = useState(null);
   const [incidents, setIncidents] = useState([]);
@@ -471,15 +474,17 @@ function App() {
                         <Pencil size={15} />
                       </button>
 
-                      <button
-                        type="button"
-                        title="Delete incident"
-                        aria-label={`Delete incident ${incident.title}`}
-                        className="delete-action"
-                        onClick={() => handleDeleteIncident(incident)}
-                      >
-                        <Trash2 size={15} />
-                      </button>
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          title="Delete incident"
+                          aria-label={`Delete incident ${incident.title}`}
+                          className="delete-action"
+                          onClick={() => handleDeleteIncident(incident)}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      )}
                     </div>
                   </td>
                 )}
@@ -1182,6 +1187,14 @@ function App() {
     </>
   );
 
+  if (authLoading) {
+    return <div className="auth-page">Loading PulseOps AI...</div>;
+  }
+
+  if (!user) {
+    return <AuthScreen />;
+  }
+
   return (
     <div className="app-container">
       <aside className="sidebar">
@@ -1216,10 +1229,12 @@ function App() {
 
         <div className="sidebar-bottom">
           <div className="user-profile">
-            <div className="avatar">HR</div>
+            <div className="avatar">
+              {user.username.slice(0, 2).toUpperCase()}
+            </div>
             <div>
-              <strong>Admin User</strong>
-              <small>Engineering Team</small>
+              <strong>{user.username}</strong>
+              <small>{user.role}</small>
             </div>
           </div>
         </div>
@@ -1243,6 +1258,13 @@ function App() {
                   ? "API Connected"
                   : "API Disconnected"}
             </span>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={logout}
+            >
+              Logout
+            </button>
           </div>
         </header>
 

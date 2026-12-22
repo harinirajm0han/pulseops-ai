@@ -11,9 +11,60 @@ you own or are authorized to monitor. Redirects are not followed, request
 timeouts are bounded, manual checks are rate-limited, the service count is
 capped, and health-check history is retained for 30 days by default.
 
-The service-management API does not provide authentication. Restrict backend
-access to trusted operators and apply network egress controls before configuring
-the allowlist.
+The service-management API is protected by Spring Security and JWT authentication.
+Restrict backend access with network controls and apply appropriate operator policy
+before configuring the allowlist.
+
+## Authentication and Authorization
+
+PulseOps AI uses Spring Security and JWT-based authentication.
+
+### Features
+
+- User registration and login
+- BCrypt password hashing
+- JWT access tokens
+- Token expiration
+- PostgreSQL user persistence
+- ADMIN and ENGINEER roles
+- Protected incident and monitoring APIs
+- Role-based incident deletion
+- Authenticated React dashboard
+
+### Authentication APIs
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | /api/auth/register | Public |
+| POST | /api/auth/login | Public |
+| GET | /api/auth/me | Authenticated |
+
+### Authorization
+
+- New accounts receive the ENGINEER role.
+- ADMIN accounts must be promoted through an administrative database operation.
+- Both roles can access incident and service monitoring features.
+- Only ADMIN can delete incidents.
+
+### Local configuration
+
+Generate a JWT signing secret:
+
+```sh
+openssl rand -base64 32
+```
+
+Set `JWT_SECRET_BASE64` before starting the backend.
+
+Never commit actual JWT secrets or passwords.
+
+### Token handling
+
+The React application stores the short-lived access token
+in `sessionStorage` and sends it using the Authorization Bearer header.
+
+For production, use secure HttpOnly refresh-token cookies,
+refresh-token rotation, and additional security hardening.
 
 ## PostgreSQL Persistence
 
