@@ -32,6 +32,11 @@ pulseops:
       expiration-seconds: 1800
     cors:
       allowed-origin: http://localhost:5173
+  ai:
+    enabled: false
+    api-key:
+    base-url: https://generativelanguage.googleapis.com
+    model: gemini-3.5-flash-lite
 
 management:
   endpoints:

@@ -19,7 +19,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
+@SpringBootTest(properties = "pulseops.ai.enabled=false")
 @AutoConfigureMockMvc
 @WithMockUser(roles = "ENGINEER")
 @Transactional
@@ -89,6 +89,23 @@ class IncidentControllerIntegrationTest {
                 .andExpect(jsonPath("$.id").value(savedIncident.getId()))
                 .andExpect(jsonPath("$.title").value("Authentication failure"))
                 .andExpect(jsonPath("$.severity").value("HIGH"));
+    }
+
+    @Test
+    void shouldReturnDeterministicAnalysisWhenAiIsDisabled() throws Exception {
+        Incident incident = new Incident();
+        incident.setTitle("Payment API failure");
+        incident.setDescription("Payment API is unavailable");
+        incident.setSeverity("CRITICAL");
+        incident.setAffectedService("Payment Service");
+        Incident savedIncident = incidentRepository.save(incident);
+
+        mockMvc.perform(get("/api/incidents/" + savedIncident.getId() + "/analysis")
+                        .with(user("engineer").roles("ENGINEER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.incidentId").value(savedIncident.getId()))
+                .andExpect(jsonPath("$.serviceStatus").value("UNKNOWN"))
+                .andExpect(jsonPath("$.evidence").isArray());
     }
 
     // 4. Update incident
