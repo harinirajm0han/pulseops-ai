@@ -50,6 +50,11 @@ pulseops:
     slack:
       enabled: ${PULSEOPS_SLACK_ENABLED:false}
       webhook-url: ${PULSEOPS_SLACK_WEBHOOK_URL:}
+  ai:
+    enabled: ${PULSEOPS_AI_ENABLED:false}
+    api-key: ${GEMINI_API_KEY:}
+    base-url: ${PULSEOPS_AI_BASE_URL:https://generativelanguage.googleapis.com}
+    model: ${PULSEOPS_AI_MODEL:gemini-3.5-flash-lite}
 
 management:
   health:
