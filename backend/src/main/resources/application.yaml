@@ -13,6 +13,17 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${SMTP_AUTH:false}
+          starttls:
+            enable: ${SMTP_STARTTLS:false}
 
 pulseops:
   monitoring:
@@ -31,8 +42,19 @@ pulseops:
       expiration-seconds: ${JWT_EXPIRATION_SECONDS:1800}
     cors:
       allowed-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
+  notifications:
+    email:
+      enabled: ${PULSEOPS_EMAIL_ENABLED:false}
+      from: ${PULSEOPS_EMAIL_FROM:no-reply@pulseops.local}
+      recipients: ${PULSEOPS_EMAIL_RECIPIENTS:}
+    slack:
+      enabled: ${PULSEOPS_SLACK_ENABLED:false}
+      webhook-url: ${PULSEOPS_SLACK_WEBHOOK_URL:}
 
 management:
+  health:
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:

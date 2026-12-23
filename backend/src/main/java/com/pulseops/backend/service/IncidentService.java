@@ -3,27 +3,37 @@ package com.pulseops.backend.service;
 
 import com.pulseops.backend.dto.IncidentAnalyticsResponse;
 import com.pulseops.backend.entity.Incident;
+import com.pulseops.backend.event.IncidentNotificationEvent;
 import com.pulseops.backend.exception.IncidentNotFoundException;
 import com.pulseops.backend.repository.IncidentRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Service
 public class IncidentService {
 
     private final IncidentRepository incidentRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public IncidentService(IncidentRepository incidentRepository) {
+    public IncidentService(
+            IncidentRepository incidentRepository,
+            ApplicationEventPublisher eventPublisher
+    ) {
         this.incidentRepository = incidentRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     // Create a new incident
     public Incident createIncident(Incident incident) {
         incident.setStatus("OPEN");
-        return incidentRepository.save(incident);
+        Incident savedIncident = incidentRepository.save(incident);
+        eventPublisher.publishEvent(IncidentNotificationEvent.created(savedIncident));
+        return savedIncident;
     }
 
     // Retrieve all incidents
@@ -42,6 +52,8 @@ public class IncidentService {
     public Incident updateIncident(Long id, Incident updatedIncident) {
 
         Incident existingIncident = getIncidentById(id);
+        String previousSeverity = existingIncident.getSeverity();
+        String previousStatus = existingIncident.getStatus();
 
         existingIncident.setTitle(updatedIncident.getTitle());
         existingIncident.setDescription(updatedIncident.getDescription());
@@ -52,7 +64,27 @@ public class IncidentService {
             existingIncident.setStatus(updatedIncident.getStatus());
         }
 
-        return incidentRepository.save(existingIncident);
+        Incident savedIncident = incidentRepository.save(existingIncident);
+        boolean severityChanged = !Objects.equals(
+                previousSeverity,
+                savedIncident.getSeverity()
+        );
+        boolean statusChanged = !Objects.equals(
+                previousStatus,
+                savedIncident.getStatus()
+        );
+
+        if (severityChanged || statusChanged) {
+            eventPublisher.publishEvent(
+                    IncidentNotificationEvent.updated(
+                            savedIncident,
+                            previousSeverity,
+                            previousStatus
+                    )
+            );
+        }
+
+        return savedIncident;
     }
 
     // Delete an incident
