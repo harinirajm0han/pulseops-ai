@@ -26,10 +26,12 @@ import {
   Trash2,
   X,
   RefreshCw,
+  FileText,
 } from "lucide-react";
 import "./App.css";
 import { useAuth } from "./auth/AuthContext";
 import AuthScreen from "./components/AuthScreen";
+import LogExplorer from "./components/LogExplorer";
 
 const SERVICE_NAMES = [
   "Payment Service",
@@ -1214,6 +1216,7 @@ function App() {
             { name: "Overview", icon: LayoutDashboard },
             { name: "Incidents", icon: ShieldAlert },
             { name: "Services", icon: Server },
+            { name: "Logs", icon: FileText },
           ].map(({ name, icon: Icon }) => (
             <button
               type="button"
@@ -1277,6 +1280,7 @@ function App() {
         {activePage === "Overview" && renderOverview()}
         {activePage === "Incidents" && renderIncidentsPage()}
         {activePage === "Services" && renderServicesPage()}
+        {activePage === "Logs" && <LogExplorer />}
 
         <footer>
           <span>PulseOps AI · Incident Intelligence Platform</span>

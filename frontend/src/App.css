@@ -1202,3 +1202,181 @@ footer {
     grid-column: 1;
   }
 }
+
+.log-explorer {
+  display: grid;
+  gap: 22px;
+}
+
+.log-explorer .welcome-section {
+  margin-bottom: 0;
+}
+
+.log-panel {
+  min-width: 0;
+}
+
+.log-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 18px;
+}
+
+.log-form label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.log-form input,
+.log-form select,
+.log-form textarea,
+.log-explorer .filter-toolbar input,
+.log-explorer .filter-toolbar select {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #172033;
+  font: inherit;
+  font-size: 13px;
+}
+
+.log-form textarea,
+.log-form label:nth-of-type(3),
+.log-form button {
+  grid-column: 1 / -1;
+}
+
+.log-form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.log-form button {
+  justify-self: start;
+}
+
+.log-error,
+.log-success {
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.log-error {
+  color: #b91c1c;
+  background: #fef2f2;
+}
+
+.log-success {
+  color: #047857;
+  background: #ecfdf5;
+}
+
+.log-count {
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.log-level {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.log-level.error {
+  color: #dc2626;
+  background: #fef2f2;
+}
+
+.log-level.warn {
+  color: #b45309;
+  background: #fffbeb;
+}
+
+.log-level.info {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+.log-level.debug,
+.log-level.trace {
+  color: #475569;
+  background: #f1f5f9;
+}
+
+.log-message-cell {
+  min-width: 220px;
+  max-width: 420px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.anomaly-list {
+  display: grid;
+  gap: 12px;
+}
+
+.anomaly-card {
+  padding: 16px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fffafa;
+}
+
+.anomaly-card > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.anomaly-card p {
+  margin-bottom: 14px;
+  color: #667085;
+  font-size: 13px;
+}
+
+.anomaly-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  color: #667085;
+  font-size: 12px;
+}
+
+.anomaly-metrics strong {
+  color: #172033;
+}
+
+.empty-state {
+  padding: 12px 0;
+  color: #8993a5;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .log-form {
+    grid-template-columns: 1fr;
+  }
+
+  .log-form label,
+  .log-form input,
+  .log-form select,
+  .log-form textarea,
+  .log-form button {
+    grid-column: 1 / -1;
+  }
+
+  .anomaly-metrics {
+    flex-direction: column;
+    gap: 8px;
+  }
+}

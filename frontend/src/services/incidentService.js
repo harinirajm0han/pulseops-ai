@@ -70,4 +70,46 @@ export const getServiceHistory = async (id) => {
   return response.data;
 };
 
+export const ingestLog = async (log) => {
+  const response = await API.post("/logs", log);
+  return response.data;
+};
+
+export const ingestLogsBatch = async (logs) => {
+  const response = await API.post("/logs/batch", logs);
+  return response.data;
+};
+
+export const getLogs = async (filters = {}) => {
+  const response = await API.get("/logs", {
+    params: {
+      serviceName: filters.serviceName || undefined,
+      level: filters.level || undefined,
+      page: filters.page ?? 0,
+      size: filters.size ?? 100,
+    },
+  });
+  return response.data;
+};
+
+export const getLogAnalytics = async () => {
+  const response = await API.get("/logs/analytics");
+  return response.data;
+};
+
+export const getLogPatterns = async () => {
+  const response = await API.get("/logs/patterns");
+  return response.data;
+};
+
+export const getLogAnomalies = async () => {
+  const response = await API.get("/logs/anomalies");
+  return response.data;
+};
+
+export const getIncidentLogs = async (incidentId) => {
+  const response = await API.get(`/logs/incidents/${incidentId}`);
+  return response.data;
+};
+
 export default API;
