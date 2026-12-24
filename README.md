@@ -66,6 +66,31 @@ in `sessionStorage` and sends it using the Authorization Bearer header.
 For production, use secure HttpOnly refresh-token cookies,
 refresh-token rotation, and additional security hardening.
 
+## Log intelligence
+
+Authenticated users can ingest and explore application logs through the
+dashboard's **Logs** page. Logs are stored in PostgreSQL with normalized
+fingerprints for recurring ERROR/WARN patterns. The analytics endpoints report
+the preceding 24 hours; anomaly detection compares the latest 15 minutes with
+the preceding 60-minute baseline and requires at least five current errors.
+Incident correlation matches the affected service name and a window from 30
+minutes before through two hours after incident creation.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/logs` | Ingest one log |
+| POST | `/api/logs/batch` | Ingest up to 100 logs |
+| GET | `/api/logs` | Search logs with optional service, level, page, and size filters |
+| GET | `/api/logs/analytics` | 24-hour counts and anomaly total |
+| GET | `/api/logs/patterns` | Top recurring ERROR/WARN patterns |
+| GET | `/api/logs/anomalies` | Current error spikes |
+| GET | `/api/logs/incidents/{id}` | Logs correlated to an incident |
+
+When AI RCA is enabled, up to 20 correlated ERROR/WARN messages are included
+as evidence for Gemini. Treat log messages as sensitive input: submit only
+synthetic or appropriately redacted logs, never passwords, access tokens, or
+customer data.
+
 ## PostgreSQL Persistence
 
 PulseOps AI uses PostgreSQL for persistent storage of incidents, monitored

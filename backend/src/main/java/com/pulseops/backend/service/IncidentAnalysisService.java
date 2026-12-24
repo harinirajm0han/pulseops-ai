@@ -17,20 +17,24 @@ public class IncidentAnalysisService {
 
     private final DeterministicIncidentAnalysisService deterministicAnalysisService;
     private final RcaAiProvider aiProvider;
+    private final LogAnalysisService logAnalysisService;
     private final boolean aiEnabled;
 
     public IncidentAnalysisService(
             DeterministicIncidentAnalysisService deterministicAnalysisService,
             RcaAiProvider aiProvider,
+            LogAnalysisService logAnalysisService,
             @Value("${pulseops.ai.enabled:false}") boolean aiEnabled
     ) {
         this.deterministicAnalysisService = deterministicAnalysisService;
         this.aiProvider = aiProvider;
+        this.logAnalysisService = logAnalysisService;
         this.aiEnabled = aiEnabled;
     }
 
     public IncidentAnalysisResponse analyze(Incident incident) {
         IncidentAnalysisResponse baseline = deterministicAnalysisService.analyze(incident);
+        baseline = logAnalysisService.enrichWithLogEvidence(incident, baseline);
         if (!aiEnabled) {
             return baseline;
         }

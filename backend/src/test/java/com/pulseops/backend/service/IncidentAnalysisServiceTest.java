@@ -19,6 +19,7 @@ class IncidentAnalysisServiceTest {
 
     private DeterministicIncidentAnalysisService deterministic;
     private RcaAiProvider aiProvider;
+    private LogAnalysisService logAnalysisService;
     private IncidentAnalysisService analysisService;
     private Incident incident;
     private IncidentAnalysisResponse baseline;
@@ -27,7 +28,10 @@ class IncidentAnalysisServiceTest {
     void setUp() {
         deterministic = mock(DeterministicIncidentAnalysisService.class);
         aiProvider = mock(RcaAiProvider.class);
-        analysisService = new IncidentAnalysisService(deterministic, aiProvider, true);
+        logAnalysisService = mock(LogAnalysisService.class);
+        analysisService = new IncidentAnalysisService(
+                deterministic, aiProvider, logAnalysisService, true
+        );
 
         incident = new Incident();
         incident.setId(1L);
@@ -50,6 +54,8 @@ class IncidentAnalysisServiceTest {
                 LocalDateTime.now()
         );
         when(deterministic.analyze(incident)).thenReturn(baseline);
+        when(logAnalysisService.enrichWithLogEvidence(incident, baseline))
+                .thenReturn(baseline);
     }
 
     @Test
@@ -70,6 +76,7 @@ class IncidentAnalysisServiceTest {
         assertEquals(aiResult.recommendations(), result.recommendations());
         assertEquals(baseline.serviceStatus(), result.serviceStatus());
         assertEquals(baseline.evidence(), result.evidence());
+        verify(logAnalysisService).enrichWithLogEvidence(incident, baseline);
         verify(aiProvider).analyze(incident, baseline);
     }
 
@@ -86,7 +93,9 @@ class IncidentAnalysisServiceTest {
     @Test
     void shouldSkipAiWhenDisabled() {
         IncidentAnalysisService disabledService =
-                new IncidentAnalysisService(deterministic, aiProvider, false);
+                new IncidentAnalysisService(
+                        deterministic, aiProvider, logAnalysisService, false
+                );
 
         IncidentAnalysisResponse result = disabledService.analyze(incident);
 
